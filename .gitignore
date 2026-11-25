@@ -1,1 +1,9 @@
 AGENTS.md
+PLAN.md
+PROJECT.md
+.env
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/

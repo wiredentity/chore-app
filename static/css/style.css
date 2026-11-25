@@ -1,0 +1,35 @@
+body {
+  color: #24313d;
+  background: #f4f7f9;
+  font-family: sans-serif;
+  line-height: 1.5;
+  margin: 0;
+}
+
+main {
+  margin: 4rem auto;
+  max-width: 42rem;
+  padding: 0 1.25rem;
+}
+
+h1 {
+  color: #236b58;
+}
+
+label {
+  display: inline-block;
+  min-width: 9rem;
+}
+
+input {
+  padding: 0.4rem;
+}
+
+.error,
+.message.error {
+  color: #a32626;
+}
+
+.message.success {
+  color: #236b58;
+}

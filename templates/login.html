@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block content %}
+  <h2>Log in</h2>
+  <form method="post">
+    {{ form.hidden_tag() }}
+    <p>{{ form.username.label }} {{ form.username(autocomplete="username") }}</p>
+    {% for error in form.username.errors %}<p class="error">{{ error }}</p>{% endfor %}
+    <p>{{ form.password.label }} {{ form.password(autocomplete="current-password") }}</p>
+    {% for error in form.password.errors %}<p class="error">{{ error }}</p>{% endfor %}
+    {{ form.submit() }}
+  </form>
+  <p>Need an account? <a href="{{ url_for('auth.register') }}">Register</a>.</p>
+{% endblock %}

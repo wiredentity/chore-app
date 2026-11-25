@@ -1,0 +1,158 @@
+import os
+import unittest
+from types import SimpleNamespace
+from unittest.mock import patch
+
+os.environ.setdefault("SECRET_KEY", "test-only-secret")
+
+from bson import ObjectId
+from pymongo.errors import DuplicateKeyError
+from werkzeug.security import check_password_hash, generate_password_hash
+
+from app import create_app
+
+
+class FakeUsers:
+    def __init__(self):
+        self.documents = []
+
+    def create_index(self, field, unique=False):
+        return field
+
+    def insert_one(self, document):
+        if any(user["username"] == document["username"] for user in self.documents):
+            raise DuplicateKeyError("duplicate username")
+        saved = dict(document, _id=ObjectId())
+        self.documents.append(saved)
+        return SimpleNamespace(inserted_id=saved["_id"])
+
+    def find_one(self, query):
+        return next(
+            (
+                user
+                for user in self.documents
+                if all(user.get(field) == value for field, value in query.items())
+            ),
+            None,
+        )
+
+
+class AuthenticationTests(unittest.TestCase):
+    def setUp(self):
+        self.users = FakeUsers()
+        self.collection_patch = patch("auth.get_users_collection", return_value=self.users)
+        self.collection_patch.start()
+        self.addCleanup(self.collection_patch.stop)
+        self.app = create_app(
+            {
+                "TESTING": True,
+                "SECRET_KEY": "test-only-secret",
+                "WTF_CSRF_ENABLED": False,
+            }
+        )
+        self.client = self.app.test_client()
+
+    def test_registration_hashes_password_and_logs_user_in(self):
+        response = self.client.post(
+            "/register",
+            data={
+                "username": "Alice",
+                "password": "a-strong-password",
+                "confirm_password": "a-strong-password",
+                "submit": "Create account",
+            },
+        )
+
+        self.assertEqual(response.status_code, 302)
+        self.assertEqual(self.users.documents[0]["username"], "alice")
+        self.assertNotEqual(self.users.documents[0]["password_hash"], "a-strong-password")
+        self.assertTrue(
+            check_password_hash(self.users.documents[0]["password_hash"], "a-strong-password")
+        )
+        with self.client.session_transaction() as session:
+            self.assertEqual(session["user_id"], str(self.users.documents[0]["_id"]))
+        self.assertEqual(self.client.get("/").status_code, 200)
+
+    def test_duplicate_username_is_rejected_case_insensitively(self):
+        self.users.documents.append(
+            {"_id": ObjectId(), "username": "alice", "password_hash": "unused"}
+        )
+
+        response = self.client.post(
+            "/register",
+            data={
+                "username": "Alice",
+                "password": "a-strong-password",
+                "confirm_password": "a-strong-password",
+            },
+        )
+
+        self.assertEqual(response.status_code, 200)
+        self.assertIn(b"already registered", response.data)
+        self.assertEqual(len(self.users.documents), 1)
+
+    def test_invalid_password_confirmation_is_rejected(self):
+        response = self.client.post(
+            "/register",
+            data={
+                "username": "alice",
+                "password": "a-strong-password",
+                "confirm_password": "different-password",
+            },
+        )
+
+        self.assertEqual(response.status_code, 200)
+        self.assertIn(b"Passwords must match", response.data)
+        self.assertEqual(self.users.documents, [])
+
+    def test_login_rejects_wrong_password_and_accepts_correct_password(self):
+        self.users.documents.append(
+            {
+                "_id": ObjectId(),
+                "username": "alice",
+                "password_hash": generate_password_hash("a-strong-password"),
+            }
+        )
+
+        bad_response = self.client.post(
+            "/login", data={"username": "Alice", "password": "wrong-password"}
+        )
+        self.assertEqual(bad_response.status_code, 200)
+        self.assertIn(b"Invalid username or password", bad_response.data)
+
+        good_response = self.client.post(
+            "/login", data={"username": "Alice", "password": "a-strong-password"}
+        )
+        self.assertEqual(good_response.status_code, 302)
+        self.assertEqual(self.client.get("/").status_code, 200)
+
+    def test_anonymous_home_redirects_to_login(self):
+        response = self.client.get("/")
+        self.assertEqual(response.status_code, 302)
+        self.assertEqual(response.headers["Location"], "/login")
+
+    def test_logout_requires_post_and_clears_session(self):
+        self.client.post(
+            "/register",
+            data={
+                "username": "alice",
+                "password": "a-strong-password",
+                "confirm_password": "a-strong-password",
+            },
+        )
+
+        self.assertEqual(self.client.get("/logout").status_code, 405)
+        response = self.client.post("/logout")
+        self.assertEqual(response.status_code, 302)
+        self.assertEqual(self.client.get("/").status_code, 302)
+
+    def test_missing_csrf_token_is_rejected(self):
+        csrf_app = create_app({"TESTING": True, "SECRET_KEY": "test-only-secret"})
+        response = csrf_app.test_client().post(
+            "/login", data={"username": "alice", "password": "password"}
+        )
+        self.assertEqual(response.status_code, 400)
+
+
+if __name__ == "__main__":
+    unittest.main()

@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block content %}
+  <h2>Create an account</h2>
+  <form method="post">
+    {{ form.hidden_tag() }}
+    <p>{{ form.username.label }} {{ form.username(autocomplete="username") }}</p>
+    {% for error in form.username.errors %}<p class="error">{{ error }}</p>{% endfor %}
+    <p>{{ form.password.label }} {{ form.password(autocomplete="new-password") }}</p>
+    {% for error in form.password.errors %}<p class="error">{{ error }}</p>{% endfor %}
+    <p>{{ form.confirm_password.label }} {{ form.confirm_password(autocomplete="new-password") }}</p>
+    {% for error in form.confirm_password.errors %}<p class="error">{{ error }}</p>{% endfor %}
+    {{ form.submit() }}
+  </form>
+  <p>Already registered? <a href="{{ url_for('auth.login') }}">Log in</a>.</p>
+{% endblock %}
