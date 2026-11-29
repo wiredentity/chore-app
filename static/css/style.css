@@ -6,6 +6,14 @@ body {
   margin: 0;
 }
 
+@font-face {
+  font-family: "The 2K12";
+  src: url("/fonts/the-2k12.ttf") format("truetype");
+  font-display: swap;
+  font-style: normal;
+  font-weight: 400;
+}
+
 main {
   margin: 4rem auto;
   max-width: 42rem;
@@ -32,4 +40,80 @@ input {
 
 .message.success {
   color: #236b58;
+}
+
+section {
+  margin: 2rem 0;
+}
+
+form,
+.chore-item {
+  background: #fff;
+  border: 1px solid #d8e0e5;
+  border-radius: 0.4rem;
+  margin: 0.75rem 0;
+  padding: 1rem;
+}
+
+button,
+select {
+  margin: 0.25rem;
+  padding: 0.4rem 0.65rem;
+}
+
+.chore-item h4,
+.chore-item p {
+  margin: 0.3rem 0;
+}
+
+.chore-item label input {
+  margin-left: 0;
+}
+
+#activity-banner {
+  align-items: center;
+  background: #236b58;
+  border: 3px solid #d6b45c;
+  border-radius: 0.5rem;
+  color: #fff;
+  display: grid;
+  gap: 1rem;
+  grid-template-columns: auto minmax(0, 1fr);
+  margin: 1.5rem 0;
+  min-height: 3.5rem;
+  overflow: hidden;
+  padding: 0.75rem 1rem;
+  visibility: visible;
+}
+
+.activity-title {
+  color: #ffe79a;
+  font-family: "The 2K12", sans-serif;
+  white-space: nowrap;
+}
+
+.activity-track {
+  min-width: 0;
+  overflow: hidden;
+}
+
+#activity-message {
+  animation: activity-scroll 18s linear infinite;
+  font-family: "The 2K12", sans-serif;
+  margin: 0;
+  white-space: nowrap;
+  width: max-content;
+}
+
+@keyframes activity-scroll {
+  from { transform: translateX(100%); }
+  to { transform: translateX(-100%); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #activity-message {
+    animation: none;
+    white-space: normal;
+    width: auto;
+  }
 }

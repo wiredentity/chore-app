@@ -40,9 +40,13 @@ class FakeUsers:
 class AuthenticationTests(unittest.TestCase):
     def setUp(self):
         self.users = FakeUsers()
-        self.collection_patch = patch("auth.get_users_collection", return_value=self.users)
-        self.collection_patch.start()
-        self.addCleanup(self.collection_patch.stop)
+        for collection_path in (
+            "auth.get_users_collection",
+            "households.get_users_collection",
+        ):
+            collection_patch = patch(collection_path, return_value=self.users)
+            collection_patch.start()
+            self.addCleanup(collection_patch.stop)
         self.app = create_app(
             {
                 "TESTING": True,
@@ -71,7 +75,9 @@ class AuthenticationTests(unittest.TestCase):
         )
         with self.client.session_transaction() as session:
             self.assertEqual(session["user_id"], str(self.users.documents[0]["_id"]))
-        self.assertEqual(self.client.get("/").status_code, 200)
+        response = self.client.get("/")
+        self.assertEqual(response.status_code, 302)
+        self.assertEqual(response.headers["Location"], "/group-setup")
 
     def test_duplicate_username_is_rejected_case_insensitively(self):
         self.users.documents.append(
@@ -124,7 +130,9 @@ class AuthenticationTests(unittest.TestCase):
             "/login", data={"username": "Alice", "password": "a-strong-password"}
         )
         self.assertEqual(good_response.status_code, 302)
-        self.assertEqual(self.client.get("/").status_code, 200)
+        response = self.client.get("/")
+        self.assertEqual(response.status_code, 302)
+        self.assertEqual(response.headers["Location"], "/group-setup")
 
     def test_anonymous_home_redirects_to_login(self):
         response = self.client.get("/")

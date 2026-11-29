@@ -24,3 +24,20 @@ class LoginForm(FlaskForm):
     username = StringField("Username", validators=[DataRequired(), Length(min=3, max=30)])
     password = PasswordField("Password", validators=[DataRequired(), Length(max=128)])
     submit = SubmitField("Log in")
+
+
+class CreateHouseholdForm(FlaskForm):
+    name = StringField("Household name", validators=[DataRequired(), Length(max=60)])
+    submit = SubmitField("Create household")
+
+
+class JoinHouseholdForm(FlaskForm):
+    join_code = StringField(
+        "Join code",
+        validators=[
+            DataRequired(),
+            Length(min=8, max=8),
+            Regexp(r"^[A-Za-z0-9]{8}$", message="Enter the 8-character household code."),
+        ],
+    )
+    submit = SubmitField("Join household")

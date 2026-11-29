@@ -1,6 +1,7 @@
 from functools import wraps
 
 from bson import ObjectId
+from bson.errors import InvalidId
 from flask import Blueprint, flash, g, redirect, render_template, session, url_for
 from pymongo.errors import DuplicateKeyError
 from werkzeug.security import check_password_hash, generate_password_hash
@@ -24,7 +25,7 @@ def init_auth(app):
 
         try:
             user = get_users_collection().find_one({"_id": ObjectId(user_id)})
-        except (TypeError, ValueError):
+        except (InvalidId, TypeError, ValueError):
             user = None
 
         if user is None:

@@ -8,9 +8,10 @@ WORKDIR /app
 COPY requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
 
-COPY app.py auth.py db.py forms.py ./
+COPY app.py auth.py chores.py db.py forms.py households.py ./
 COPY templates ./templates
 COPY static ./static
+COPY fonts ./fonts
 
 EXPOSE 5000
 CMD ["python", "app.py"]

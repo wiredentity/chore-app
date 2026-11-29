@@ -1,3 +1,4 @@
 Flask==3.1.0
 Flask-WTF==1.2.1
 pymongo==4.10.1
+tzdata==2025.2

@@ -19,6 +19,24 @@ def get_users_collection():
     return users
 
 
+def get_groups_collection():
+    groups = get_database()["groups"]
+    groups.create_index("join_code", unique=True)
+    return groups
+
+
+def get_chores_collection():
+    chores = get_database()["chores"]
+    chores.create_index("group_id")
+    return chores
+
+
+def get_activity_collection():
+    activity = get_database()["activity"]
+    activity.create_index([("group_id", 1), ("timestamp", -1)])
+    return activity
+
+
 def ping_database():
     """Check that MongoDB accepts a connection and responds to a ping."""
     get_database().client.admin.command("ping")

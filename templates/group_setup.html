@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block content %}
+  <h2>Set up your household</h2>
+  <section>
+    <h3>Create a household</h3>
+    <form action="{{ url_for('households.create') }}" method="post">
+      {{ create_form.hidden_tag() }}
+      <p>{{ create_form.name.label }} {{ create_form.name(maxlength=60) }}</p>
+      {% for error in create_form.name.errors %}<p class="error">{{ error }}</p>{% endfor %}
+      {{ create_form.submit() }}
+    </form>
+  </section>
+  <section>
+    <h3>Join a household</h3>
+    <form action="{{ url_for('households.join') }}" method="post">
+      {{ join_form.hidden_tag() }}
+      <p>{{ join_form.join_code.label }} {{ join_form.join_code(autocomplete="off", maxlength=8) }}</p>
+      {% for error in join_form.join_code.errors %}<p class="error">{{ error }}</p>{% endfor %}
+      {{ join_form.submit() }}
+    </form>
+  </section>
+{% endblock %}

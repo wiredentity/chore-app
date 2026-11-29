@@ -39,12 +39,23 @@ Registration and login use server-rendered forms. Usernames are normalized to
 lowercase, and passwords are stored as Werkzeug hashes. Registration requires
 a 3–30 character username containing letters, numbers or underscores and a
 password of at least 8 characters. The home page requires login; logout is a
-CSRF-protected POST form. Households, chores and dashboard actions are planned
-for later milestones.
+CSRF-protected POST form. Users can create one household or join using an
+8-character code. Household details and the code are shown only to members.
+
+Household owners can create, rename, assign and delete chores on the dashboard.
+Weekly chores have one assignee, who can mark them complete. Monthly chores are
+shared and each household member tracks their own completion. Dashboard actions
+use JSON endpoints and fetch requests with CSRF tokens. Weekly assignments
+rotate through the ordered household members by elapsed weeks. Weekly and
+monthly period checks use the household's local timezone and run when chores
+are loaded or completion is submitted. A household-scoped activity feed records
+completions with local display times and refreshes immediately after a completion.
+The latest event scrolls in the dashboard banner. The banner uses the
+project-provided `fonts/The 2K12.ttf`; no AI-generated artwork was added.
 
 ## Tests
 
-Run the authentication tests from the project root with:
+Run the authentication, household and chore API tests from the project root:
 
 ```sh
 python -m unittest discover -s tests -v
@@ -53,6 +64,6 @@ python -m unittest discover -s tests -v
 ## AI tool usage
 
 An AI coding assistant helped implement the Phase 1 application shell,
-container configuration, authentication forms and routes, tests, and setup
-documentation. The project owner should review and understand the code before
-submission.
+container configuration, authentication and household forms/routes, chore API,
+dashboard and period scheduling, tests, and setup documentation. The project
+owner should review and understand the code before submission.

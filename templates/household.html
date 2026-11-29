@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block extra_head %}
+  <link rel="preload" href="{{ url_for('font_file') }}" as="font" type="font/ttf" crossorigin>
+{% endblock %}
+{% block content %}
+  <h2>{{ household.name }}</h2>
+  <p>Join code: <strong>{{ household.join_code }}</strong></p>
+  <p>Members: {% for member in household.members %}{{ member.username }}{% if not loop.last %}, {% endif %}{% endfor %}</p>
+  <section id="activity-banner" aria-label="Recent household activity">
+    <strong class="activity-title">Around the house</strong>
+    <div class="activity-track" aria-live="polite">
+      <p id="activity-message">No recent completions yet—complete a chore to start the feed!</p>
+    </div>
+  </section>
+  {% if household.is_owner %}
+    <p>You are the household owner and can manage chores.</p>
+    <section>
+      <h3>Add a chore</h3>
+      <form id="create-chore-form">
+        <label for="chore-name">Name</label>
+        <input id="chore-name" name="name" required maxlength="100">
+        <label for="chore-frequency">Frequency</label>
+        <select id="chore-frequency" name="frequency">
+          <option value="weekly">Weekly (assigned)</option>
+          <option value="monthly">Monthly (shared)</option>
+        </select>
+        <label for="chore-assignee">Assigned to</label>
+        <select id="chore-assignee" name="assigned_to" required></select>
+        <button type="submit">Add chore</button>
+      </form>
+    </section>
+  {% endif %}
+  <section>
+    <h3>Chores</h3>
+    <p id="dashboard-status" role="status" aria-live="polite">Loading chores...</p>
+    <ul id="chores-list"></ul>
+  </section>
+{% endblock %}
+{% block scripts %}
+  <script src="{{ url_for('static', filename='js/dashboard.js') }}" defer></script>
+{% endblock %}
