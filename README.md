@@ -49,9 +49,11 @@ use JSON endpoints and fetch requests with CSRF tokens. Weekly assignments
 rotate through the ordered household members by elapsed weeks. Weekly and
 monthly period checks use the household's local timezone and run when chores
 are loaded or completion is submitted. A household-scoped activity feed records
-completions with local display times and refreshes immediately after a completion.
-The latest event scrolls in the dashboard banner. The banner uses the
-project-provided `fonts/The 2K12.ttf`; no AI-generated artwork was added.
+completions and refreshes immediately after completion. The latest event scrolls
+in the activity bar with local hour and minute, without seconds. The dashboard
+uses a pale blue background, white rounded cards, a weekly progress bar and
+member completion pills, following `references/designreference.png`. Typography
+uses the system sans-serif stack; chore category icons are inline SVGs.
 
 ## Tests
 
@@ -65,5 +67,5 @@ python -m unittest discover -s tests -v
 
 An AI coding assistant helped implement the Phase 1 application shell,
 container configuration, authentication and household forms/routes, chore API,
-dashboard and period scheduling, tests, and setup documentation. The project
-owner should review and understand the code before submission.
+dashboard, period scheduling, dashboard styling, tests, and setup documentation.
+The project owner should review and understand the code before submission.

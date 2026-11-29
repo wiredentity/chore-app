@@ -1,21 +1,50 @@
 {% extends "base.html" %}
-{% block extra_head %}
-  <link rel="preload" href="{{ url_for('font_file') }}" as="font" type="font/ttf" crossorigin>
+{% block main_class %}dashboard-shell{% endblock %}
+{% block site_header %}
+  <header class="dashboard-topbar">
+    <a class="icon-button home-button" href="/" aria-label="Home">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 10 9-7 9 7M5 9v12h14V9M9 21v-7h6v7"/></svg>
+    </a>
+    <span id="month-label" class="month-label"></span>
+    <form class="logout-form" action="{{ url_for('auth.logout') }}" method="post">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <button class="icon-button" type="submit" aria-label="Log out">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 4H5v16h5m4-4 4-4-4-4m4 4H9"/></svg>
+      </button>
+    </form>
+  </header>
 {% endblock %}
 {% block content %}
-  <h2>{{ household.name }}</h2>
-  <p>Join code: <strong>{{ household.join_code }}</strong></p>
-  <p>Members: {% for member in household.members %}{{ member.username }}{% if not loop.last %}, {% endif %}{% endfor %}</p>
-  <section id="activity-banner" aria-label="Recent household activity">
-    <strong class="activity-title">Around the house</strong>
+  <div class="dashboard-heading">
+    <h1>Our Household</h1>
+    <p class="household-name">{{ household.name }}</p>
+    <p id="week-caption" class="week-caption">Weekly chores</p>
+  </div>
+
+  <section id="activity-banner" class="activity-banner" aria-label="Recent household activity">
+    <strong class="activity-title">Recent activity</strong>
     <div class="activity-track" aria-live="polite">
       <p id="activity-message">No recent completions yet—complete a chore to start the feed!</p>
     </div>
   </section>
+
+  <div class="section-heading">
+    <h2>Weekly chores</h2>
+    <span id="weekly-progress-count" class="progress-count">0 of 0 complete</span>
+  </div>
+  <div class="progress-track" role="progressbar" aria-label="Weekly chores complete" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+    <span id="weekly-progress-bar" class="progress-fill"></span>
+  </div>
+  <ul id="weekly-chores" class="chore-list"></ul>
+
+  <section id="monthly-section" class="monthly-section" hidden>
+    <h2>Monthly group chore</h2>
+    <ul id="monthly-chores" class="chore-list"></ul>
+  </section>
+
   {% if household.is_owner %}
-    <p>You are the household owner and can manage chores.</p>
-    <section>
-      <h3>Add a chore</h3>
+    <details class="add-chore-details">
+      <summary>Add a chore</summary>
       <form id="create-chore-form">
         <label for="chore-name">Name</label>
         <input id="chore-name" name="name" required maxlength="100">
@@ -28,13 +57,15 @@
         <select id="chore-assignee" name="assigned_to" required></select>
         <button type="submit">Add chore</button>
       </form>
-    </section>
+    </details>
   {% endif %}
-  <section>
-    <h3>Chores</h3>
-    <p id="dashboard-status" role="status" aria-live="polite">Loading chores...</p>
-    <ul id="chores-list"></ul>
-  </section>
+  <details class="household-details">
+    <summary>Household details</summary>
+    <p>Join code: <strong>{{ household.join_code }}</strong></p>
+    <p>Members: {% for member in household.members %}{{ member.username }}{% if not loop.last %}, {% endif %}{% endfor %}</p>
+  </details>
+  <p id="rotation-note" class="rotation-note"></p>
+  <p id="dashboard-status" class="dashboard-status" role="status" aria-live="polite">Loading chores...</p>
 {% endblock %}
 {% block scripts %}
   <script src="{{ url_for('static', filename='js/dashboard.js') }}" defer></script>

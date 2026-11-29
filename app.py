@@ -1,6 +1,6 @@
 import os
 
-from flask import Flask, abort, g, jsonify, redirect, render_template, send_from_directory, url_for
+from flask import Flask, abort, g, jsonify, redirect, render_template, url_for
 from flask_wtf.csrf import CSRFProtect
 
 from db import ping_database
@@ -55,12 +55,6 @@ def create_app(test_config=None):
             return jsonify(status="unavailable", database="unavailable"), 503
 
         return jsonify(status="ok", database="ok"), 200
-
-    @app.route("/fonts/the-2k12.ttf")
-    def font_file():
-        return send_from_directory(
-            os.path.join(app.root_path, "fonts"), "The 2K12.ttf", mimetype="font/ttf"
-        )
 
     return app
 

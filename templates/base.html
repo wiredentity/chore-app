@@ -9,19 +9,23 @@
     {% block extra_head %}{% endblock %}
   </head>
   <body>
-    <main>
-      <h1>ChoreTracker</h1>
+    <main class="{% block main_class %}page-shell{% endblock %}">
       {% with messages = get_flashed_messages(with_categories=true) %}
         {% for category, message in messages %}
           <p class="message {{ category }}">{{ message }}</p>
         {% endfor %}
       {% endwith %}
-      {% if user %}
-        <form action="{{ url_for('auth.logout') }}" method="post">
-          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-          <button type="submit">Log out</button>
-        </form>
-      {% endif %}
+      {% block site_header %}
+        <header class="site-header">
+          <h1>ChoreTracker</h1>
+          {% if user %}
+            <form action="{{ url_for('auth.logout') }}" method="post">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+              <button type="submit">Log out</button>
+            </form>
+          {% endif %}
+        </header>
+      {% endblock %}
       {% block content %}
         {% if user %}
           <p>Welcome, {{ user.username }}. Your roommate chore tracker is ready to get started.</p>

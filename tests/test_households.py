@@ -128,14 +128,6 @@ class HouseholdTests(unittest.TestCase):
         self.assertEqual(response.headers["Location"], "/group-setup")
         self.assertEqual(self.client.get("/group-setup").status_code, 200)
 
-    def test_project_font_is_served_for_the_dashboard_banner(self):
-        response = self.client.get("/fonts/the-2k12.ttf")
-
-        self.assertEqual(response.status_code, 200)
-        self.assertEqual(response.content_type, "font/ttf")
-        self.assertTrue(response.data.startswith(b"\x00\x01\x00\x00"))
-        response.close()
-
     def test_create_household_sets_owner_membership_and_displays_code(self):
         user = self.add_user("alice")
         self.login_as(user)
@@ -155,7 +147,9 @@ class HouseholdTests(unittest.TestCase):
         self.assertIn(group["join_code"].encode(), response.data)
         self.assertIn(b"alice", response.data)
         self.assertIn(b'id="activity-banner"', response.data)
-        self.assertIn(b'href="/fonts/the-2k12.ttf"', response.data)
+        self.assertIn(b'class="activity-banner"', response.data)
+        self.assertIn(b'id="weekly-progress-bar"', response.data)
+        self.assertIn(b'id="monthly-chores"', response.data)
 
     def test_join_code_adds_member_and_updates_both_records(self):
         owner = self.add_user("owner")
