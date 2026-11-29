@@ -1,5 +1,6 @@
 import os
 import unittest
+import time
 from types import SimpleNamespace
 from unittest.mock import patch
 
@@ -65,6 +66,7 @@ class AuthenticationTests(unittest.TestCase):
             self.assertIn(heading, response.data)
             self.assertIn(b"brand-mark", response.data)
             self.assertIn(b'name="csrf-token"', response.data)
+        self.assertIn(b"Remember me for 2 weeks", self.client.get("/login").data)
 
     def test_registration_hashes_password_and_logs_user_in(self):
         response = self.client.post(
@@ -85,6 +87,8 @@ class AuthenticationTests(unittest.TestCase):
         )
         with self.client.session_transaction() as session:
             self.assertEqual(session["user_id"], str(self.users.documents[0]["_id"]))
+            self.assertFalse(session.permanent)
+            self.assertAlmostEqual(session["login_expires_at"] - time.time(), 2 * 60 * 60, delta=2)
         response = self.client.get("/")
         self.assertEqual(response.status_code, 302)
         self.assertEqual(response.headers["Location"], "/group-setup")
@@ -143,6 +147,45 @@ class AuthenticationTests(unittest.TestCase):
         response = self.client.get("/")
         self.assertEqual(response.status_code, 302)
         self.assertEqual(response.headers["Location"], "/group-setup")
+
+    def test_remember_me_extends_session_to_two_weeks(self):
+        self.users.documents.append(
+            {
+                "_id": ObjectId(),
+                "username": "alice",
+                "password_hash": generate_password_hash("a-strong-password"),
+            }
+        )
+
+        response = self.client.post(
+            "/login",
+            data={
+                "username": "alice",
+                "password": "a-strong-password",
+                "remember_me": "y",
+            },
+        )
+
+        self.assertEqual(response.status_code, 302)
+        with self.client.session_transaction() as session:
+            self.assertTrue(session.permanent)
+            self.assertAlmostEqual(
+                session["login_expires_at"] - time.time(), 14 * 24 * 60 * 60, delta=2
+            )
+
+    def test_expired_session_is_cleared_and_redirected_to_login(self):
+        user = {"_id": ObjectId(), "username": "alice"}
+        self.users.documents.append(user)
+        with self.client.session_transaction() as session:
+            session["user_id"] = str(user["_id"])
+            session["login_expires_at"] = time.time() - 1
+
+        response = self.client.get("/")
+
+        self.assertEqual(response.status_code, 302)
+        self.assertEqual(response.headers["Location"], "/login")
+        with self.client.session_transaction() as session:
+            self.assertNotIn("user_id", session)
 
     def test_anonymous_home_redirects_to_login(self):
         response = self.client.get("/")

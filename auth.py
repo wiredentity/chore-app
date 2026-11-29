@@ -1,4 +1,6 @@
+from datetime import datetime, timedelta, timezone
 from functools import wraps
+import time
 
 from bson import ObjectId
 from bson.errors import InvalidId
@@ -11,6 +13,16 @@ from forms import LoginForm, RegisterForm
 
 
 auth = Blueprint("auth", __name__)
+DEFAULT_LOGIN_LIFETIME = timedelta(hours=2)
+REMEMBER_LOGIN_LIFETIME = timedelta(weeks=2)
+
+
+def _start_session(user_id, remember=False):
+    session.clear()
+    session.permanent = remember
+    lifetime = REMEMBER_LOGIN_LIFETIME if remember else DEFAULT_LOGIN_LIFETIME
+    session["user_id"] = str(user_id)
+    session["login_expires_at"] = (datetime.now(timezone.utc) + lifetime).timestamp()
 
 
 def init_auth(app):
@@ -21,6 +33,11 @@ def init_auth(app):
         g.user = None
         user_id = session.get("user_id")
         if not user_id:
+            return
+
+        expires_at = session.get("login_expires_at")
+        if not isinstance(expires_at, (int, float)) or time.time() >= expires_at:
+            session.clear()
             return
 
         try:
@@ -63,8 +80,7 @@ def register():
         except DuplicateKeyError:
             form.username.errors.append("That username is already registered.")
         else:
-            session.clear()
-            session["user_id"] = str(result.inserted_id)
+            _start_session(result.inserted_id)
             flash("Your account has been created.", "success")
             return redirect(url_for("index"))
 
@@ -83,8 +99,7 @@ def login():
         if user is None or not check_password_hash(user["password_hash"], form.password.data):
             flash("Invalid username or password.", "error")
         else:
-            session.clear()
-            session["user_id"] = str(user["_id"])
+            _start_session(user["_id"], remember=form.remember_me.data)
             flash("You are logged in.", "success")
             return redirect(url_for("index"))
 

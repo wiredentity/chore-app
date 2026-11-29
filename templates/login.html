@@ -19,6 +19,10 @@
         {{ form.password(autocomplete="current-password") }}
         {% for error in form.password.errors %}<p class="error">{{ error }}</p>{% endfor %}
       </div>
+      <div class="remember-row">
+        {{ form.remember_me() }}
+        {{ form.remember_me.label }}
+      </div>
       {{ form.submit() }}
     </form>
     <p class="auth-switch">New to Householding? <a href="{{ url_for('auth.register') }}">Create an account</a></p>

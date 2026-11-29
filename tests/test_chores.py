@@ -1,4 +1,5 @@
 import os
+import time
 import unittest
 from datetime import datetime, timedelta, timezone
 from types import SimpleNamespace
@@ -187,6 +188,7 @@ class ChoreApiTests(unittest.TestCase):
     def login_as(self, user):
         with self.client.session_transaction() as session:
             session["user_id"] = str(user["_id"])
+            session["login_expires_at"] = time.time() + 2 * 60 * 60
 
     def post_chore(self, name="Sweep kitchen", frequency="weekly", assigned_to=None):
         body = {"name": name, "frequency": frequency}

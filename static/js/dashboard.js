@@ -6,6 +6,7 @@ const createForm = document.querySelector("#create-chore-form");
 const frequencySelect = document.querySelector("#chore-frequency");
 const assigneeSelect = document.querySelector("#chore-assignee");
 const activityMessage = document.querySelector("#activity-message");
+const activityMessageCopy = document.querySelector("#activity-message-copy");
 const progressCount = document.querySelector("#weekly-progress-count");
 const progressBar = document.querySelector("#weekly-progress-bar");
 const progressTrack = document.querySelector(".progress-track");
@@ -282,21 +283,26 @@ async function loadActivity() {
 
 function showActivity() {
   if (activityUnavailable) {
-    activityMessage.textContent = "Recent activity is temporarily unavailable.";
+    setActivityMessage("Recent activity is temporarily unavailable.");
     return;
   }
   if (!latestActivity) {
-    activityMessage.textContent = "No recent completions yet—complete a chore to start the feed!";
+    setActivityMessage("No recent completions yet—complete a chore to start the feed!");
     return;
   }
   const event = latestActivity;
   const occurredAt = new Date(event.timestamp);
   if (Number.isNaN(occurredAt.getTime())) {
-    activityMessage.textContent = `${event.username} completed ${event.chore_name}!`;
+    setActivityMessage(`${event.username} completed ${event.chore_name}!`);
     return;
   }
   const time = occurredAt.toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit" });
-  activityMessage.textContent = `${event.username} completed ${event.chore_name}! · ${time}`;
+  setActivityMessage(`${event.username} completed ${event.chore_name}! · ${time}`);
+}
+
+function setActivityMessage(message) {
+  activityMessage.textContent = message;
+  activityMessageCopy.textContent = message;
 }
 
 if (createForm) {

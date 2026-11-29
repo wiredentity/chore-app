@@ -1,4 +1,5 @@
 import os
+import time
 import unittest
 from types import SimpleNamespace
 from unittest.mock import patch
@@ -105,6 +106,7 @@ class HouseholdTests(unittest.TestCase):
     def login_as(self, user):
         with self.client.session_transaction() as session:
             session["user_id"] = str(user["_id"])
+            session["login_expires_at"] = time.time() + 2 * 60 * 60
 
     def add_group(self, name, owner, members, join_code="AB12CD34"):
         group = {
@@ -148,6 +150,7 @@ class HouseholdTests(unittest.TestCase):
         self.assertIn(b"alice", response.data)
         self.assertIn(b'id="activity-banner"', response.data)
         self.assertIn(b'class="activity-banner"', response.data)
+        self.assertIn(b'id="activity-message-copy"', response.data)
         self.assertIn(b'id="weekly-progress-bar"', response.data)
         self.assertIn(b'id="monthly-chores"', response.data)
 

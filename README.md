@@ -30,6 +30,8 @@ versions 6.19.0 through 7.0.13.
 
 - `SECRET_KEY` is required and must be set in the untracked `.env` file.
 - `COOKIE_SECURE=true` enables the Secure session-cookie flag when using HTTPS.
+- Login sessions expire after 2 hours by default. Selecting “Remember me for 2
+  weeks” makes the session persistent for 14 days.
 - `MONGODB_URI` defaults to `mongodb://localhost:27017/choretracker` when
   running Flask directly. Compose sets it to the MongoDB service address.
 

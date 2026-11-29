@@ -1,4 +1,5 @@
 import os
+from datetime import timedelta
 
 from flask import Flask, abort, g, jsonify, redirect, render_template, url_for
 from flask_wtf.csrf import CSRFProtect
@@ -24,6 +25,7 @@ def create_app(test_config=None):
     app.config["SESSION_COOKIE_SECURE"] = (
         os.environ.get("COOKIE_SECURE", "false").lower() == "true"
     )
+    app.config["PERMANENT_SESSION_LIFETIME"] = timedelta(weeks=2)
 
     CSRFProtect(app)
     init_auth(app)
