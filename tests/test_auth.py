@@ -56,6 +56,16 @@ class AuthenticationTests(unittest.TestCase):
         )
         self.client = self.app.test_client()
 
+    def test_auth_pages_use_householding_brand_and_styled_form_markup(self):
+        for path, heading in (("/login", b"Welcome back"), ("/register", b"Create your account")):
+            response = self.client.get(path)
+            self.assertEqual(response.status_code, 200)
+            self.assertIn(b"<title>Householding</title>", response.data)
+            self.assertIn(b"Householding", response.data)
+            self.assertIn(heading, response.data)
+            self.assertIn(b"brand-mark", response.data)
+            self.assertIn(b'name="csrf-token"', response.data)
+
     def test_registration_hashes_password_and_logs_user_in(self):
         response = self.client.post(
             "/register",

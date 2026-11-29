@@ -4,7 +4,7 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="csrf-token" content="{{ csrf_token() }}">
-    <title>ChoreTracker</title>
+    <title>Householding</title>
     <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
     {% block extra_head %}{% endblock %}
   </head>
@@ -16,14 +16,23 @@
         {% endfor %}
       {% endwith %}
       {% block site_header %}
-        <header class="site-header">
-          <h1>ChoreTracker</h1>
-          {% if user %}
+        <header class="app-header">
+          <a class="brand-lockup" href="{{ url_for('index') }}" aria-label="Householding home">
+            <span class="brand-mark" aria-hidden="true">
+              <svg viewBox="0 0 32 32"><path d="m4 14 12-10 12 10M7 13v15h18V13M13 28v-9h6v9"/></svg>
+            </span>
+            <span>Householding</span>
+          </a>
+          <div class="header-actions">
+            {% block header_actions %}
+              {% if user %}
             <form action="{{ url_for('auth.logout') }}" method="post">
               <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
               <button type="submit">Log out</button>
             </form>
-          {% endif %}
+              {% endif %}
+            {% endblock %}
+          </div>
         </header>
       {% endblock %}
       {% block content %}

@@ -1,10 +1,6 @@
 {% extends "base.html" %}
 {% block main_class %}dashboard-shell{% endblock %}
-{% block site_header %}
-  <header class="dashboard-topbar">
-    <a class="icon-button home-button" href="/" aria-label="Home">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 10 9-7 9 7M5 9v12h14V9M9 21v-7h6v7"/></svg>
-    </a>
+{% block header_actions %}
     <span id="month-label" class="month-label"></span>
     <form class="logout-form" action="{{ url_for('auth.logout') }}" method="post">
       <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
@@ -12,7 +8,6 @@
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 4H5v16h5m4-4 4-4-4-4m4 4H9"/></svg>
       </button>
     </form>
-  </header>
 {% endblock %}
 {% block content %}
   <div class="dashboard-heading">

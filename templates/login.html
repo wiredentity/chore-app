@@ -1,13 +1,26 @@
 {% extends "base.html" %}
+{% block main_class %}auth-shell{% endblock %}
 {% block content %}
-  <h2>Log in</h2>
-  <form method="post">
-    {{ form.hidden_tag() }}
-    <p>{{ form.username.label }} {{ form.username(autocomplete="username") }}</p>
-    {% for error in form.username.errors %}<p class="error">{{ error }}</p>{% endfor %}
-    <p>{{ form.password.label }} {{ form.password(autocomplete="current-password") }}</p>
-    {% for error in form.password.errors %}<p class="error">{{ error }}</p>{% endfor %}
-    {{ form.submit() }}
-  </form>
-  <p>Need an account? <a href="{{ url_for('auth.register') }}">Register</a>.</p>
+  <section class="auth-card">
+    <div class="auth-heading">
+      <p class="auth-kicker">Your home, in good order</p>
+      <h1>Welcome back</h1>
+      <p>Log in to see what needs doing around the house.</p>
+    </div>
+    <form class="auth-form" method="post">
+      {{ form.hidden_tag() }}
+      <div class="form-field">
+        {{ form.username.label }}
+        {{ form.username(autocomplete="username") }}
+        {% for error in form.username.errors %}<p class="error">{{ error }}</p>{% endfor %}
+      </div>
+      <div class="form-field">
+        {{ form.password.label }}
+        {{ form.password(autocomplete="current-password") }}
+        {% for error in form.password.errors %}<p class="error">{{ error }}</p>{% endfor %}
+      </div>
+      {{ form.submit() }}
+    </form>
+    <p class="auth-switch">New to Householding? <a href="{{ url_for('auth.register') }}">Create an account</a></p>
+  </section>
 {% endblock %}

@@ -28,17 +28,161 @@ body {
   padding: 0 1.25rem;
 }
 
-.site-header {
+.app-header {
   align-items: center;
   display: flex;
   justify-content: space-between;
   margin-bottom: 1.5rem;
 }
 
-.site-header h1 {
+.brand-lockup {
+  align-items: center;
+  color: var(--ink);
+  display: inline-flex;
+  font-size: 1.1rem;
+  font-weight: 700;
+  gap: 0.65rem;
+  text-decoration: none;
+}
+
+.brand-mark {
+  align-items: center;
+  background: #d8ebe5;
+  border-radius: 0.8rem;
+  color: var(--accent-dark);
+  display: inline-flex;
+  height: 2.5rem;
+  justify-content: center;
+  width: 2.5rem;
+}
+
+.brand-mark svg {
+  fill: none;
+  height: 1.45rem;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 1.8;
+  width: 1.45rem;
+}
+
+.header-actions {
+  align-items: center;
+  display: flex;
+  gap: 0.5rem;
+}
+
+.auth-shell {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  margin: 0 auto;
+  max-width: 30rem;
+  min-height: 100vh;
+  padding: 2rem 1.25rem;
+  width: 100%;
+}
+
+.auth-shell .app-header {
+  margin-bottom: 1.25rem;
+}
+
+.auth-card {
+  background: var(--card);
+  border: 1px solid rgba(40, 84, 106, 0.08);
+  border-radius: 1.15rem;
+  box-shadow: 0 0.75rem 2rem rgba(40, 84, 106, 0.08);
+  padding: 2rem;
+}
+
+.auth-heading {
+  margin-bottom: 1.5rem;
+}
+
+.auth-kicker {
+  color: var(--accent-dark);
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  margin: 0 0 0.45rem;
+  text-transform: uppercase;
+}
+
+.auth-heading h1 {
   color: var(--ink);
   font-size: 1.6rem;
   margin: 0;
+}
+
+.auth-heading > p:last-child {
+  color: var(--muted);
+  font-size: 0.9rem;
+  margin: 0.5rem 0 0;
+}
+
+.auth-form {
+  display: grid;
+  gap: 1rem;
+}
+
+.form-field label {
+  color: #415660;
+  display: block;
+  font-size: 0.82rem;
+  font-weight: 600;
+  margin-bottom: 0.35rem;
+}
+
+.auth-form .form-field input {
+  background: #fbfdfe;
+  border: 1px solid var(--line);
+  border-radius: 0.65rem;
+  color: #26343b;
+  font: inherit;
+  min-height: 2.8rem;
+  outline: none;
+  padding: 0.65rem 0.75rem;
+  transition: border-color 120ms ease, box-shadow 120ms ease;
+  width: 100%;
+}
+
+.auth-form .form-field input:focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px rgba(101, 170, 146, 0.18);
+}
+
+.auth-form input[type="submit"] {
+  background: var(--accent-dark);
+  border: 0;
+  border-radius: 0.65rem;
+  color: #fff;
+  cursor: pointer;
+  font: inherit;
+  font-weight: 700;
+  margin-top: 0.25rem;
+  min-height: 2.85rem;
+  padding: 0.65rem 1rem;
+}
+
+.auth-form input[type="submit"]:hover {
+  background: #367d64;
+}
+
+.auth-switch {
+  color: var(--muted);
+  font-size: 0.85rem;
+  margin: 1.25rem 0 0;
+  text-align: center;
+}
+
+.auth-switch a {
+  color: var(--accent-dark);
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.auth-switch a:hover {
+  text-decoration: underline;
 }
 
 .dashboard-shell {
@@ -59,7 +203,7 @@ body {
 
 .month-label {
   font-size: 0.8rem;
-  justify-self: end;
+  margin-left: auto;
 }
 
 .icon-button {
@@ -89,11 +233,13 @@ body {
 .logout-form {
   background: transparent;
   border: 0;
-  grid-column: 3;
-  grid-row: 1;
-  justify-self: end;
+  display: flex;
   margin: 0;
   padding: 0;
+}
+
+.dashboard-shell .app-header {
+  margin-bottom: 0.4rem;
 }
 
 .dashboard-heading {
@@ -451,6 +597,10 @@ button.member-pill {
 }
 
 @media (max-width: 420px) {
+  .auth-card {
+    padding: 1.35rem;
+  }
+
   .dashboard-shell {
     padding-left: 0.75rem;
     padding-right: 0.75rem;

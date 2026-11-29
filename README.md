@@ -1,4 +1,4 @@
-# ChoreTracker
+# Householding
 
 A roommate chore tracker built with Flask, Jinja, MongoDB and vanilla JavaScript.
 This project is an undergraduate course MVP.

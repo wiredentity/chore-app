@@ -1,15 +1,31 @@
 {% extends "base.html" %}
+{% block main_class %}auth-shell{% endblock %}
 {% block content %}
-  <h2>Create an account</h2>
-  <form method="post">
-    {{ form.hidden_tag() }}
-    <p>{{ form.username.label }} {{ form.username(autocomplete="username") }}</p>
-    {% for error in form.username.errors %}<p class="error">{{ error }}</p>{% endfor %}
-    <p>{{ form.password.label }} {{ form.password(autocomplete="new-password") }}</p>
-    {% for error in form.password.errors %}<p class="error">{{ error }}</p>{% endfor %}
-    <p>{{ form.confirm_password.label }} {{ form.confirm_password(autocomplete="new-password") }}</p>
-    {% for error in form.confirm_password.errors %}<p class="error">{{ error }}</p>{% endfor %}
-    {{ form.submit() }}
-  </form>
-  <p>Already registered? <a href="{{ url_for('auth.login') }}">Log in</a>.</p>
+  <section class="auth-card">
+    <div class="auth-heading">
+      <p class="auth-kicker">Start with a fresh slate</p>
+      <h1>Create your account</h1>
+      <p>Make household chores easier to share.</p>
+    </div>
+    <form class="auth-form" method="post">
+      {{ form.hidden_tag() }}
+      <div class="form-field">
+        {{ form.username.label }}
+        {{ form.username(autocomplete="username") }}
+        {% for error in form.username.errors %}<p class="error">{{ error }}</p>{% endfor %}
+      </div>
+      <div class="form-field">
+        {{ form.password.label }}
+        {{ form.password(autocomplete="new-password") }}
+        {% for error in form.password.errors %}<p class="error">{{ error }}</p>{% endfor %}
+      </div>
+      <div class="form-field">
+        {{ form.confirm_password.label }}
+        {{ form.confirm_password(autocomplete="new-password") }}
+        {% for error in form.confirm_password.errors %}<p class="error">{{ error }}</p>{% endfor %}
+      </div>
+      {{ form.submit() }}
+    </form>
+    <p class="auth-switch">Already registered? <a href="{{ url_for('auth.login') }}">Log in</a></p>
+  </section>
 {% endblock %}
