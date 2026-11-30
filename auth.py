@@ -8,8 +8,8 @@ from flask import Blueprint, flash, g, redirect, render_template, session, url_f
 from pymongo.errors import DuplicateKeyError
 from werkzeug.security import check_password_hash, generate_password_hash
 
-from db import get_users_collection
-from forms import LoginForm, RegisterForm
+from db import get_activity_collection, get_groups_collection, get_users_collection
+from forms import DeleteAccountForm, LoginForm, RegisterForm
 
 
 auth = Blueprint("auth", __name__)
@@ -110,4 +110,56 @@ def login():
 def logout():
     session.clear()
     flash("You are logged out.", "success")
+    return redirect(url_for("auth.login"))
+
+
+@auth.route("/account/delete", methods=["POST"])
+@login_required
+def delete_account():
+    form = DeleteAccountForm()
+    user_id = ObjectId(g.user["id"])
+    user = get_users_collection().find_one({"_id": user_id})
+    if user is None:
+        session.clear()
+        return redirect(url_for("auth.login"))
+
+    return_url = (
+        url_for("index")
+        if user.get("group_id") is not None
+        else url_for("households.setup")
+    )
+    if not form.validate_on_submit():
+        flash("Enter your current password to delete your account.", "error")
+        return redirect(return_url)
+    if not check_password_hash(user["password_hash"], form.password.data):
+        flash("The password was incorrect. Your account was not deleted.", "error")
+        return redirect(return_url)
+
+    group_id = user.get("group_id")
+    group = (
+        get_groups_collection().find_one({"_id": group_id})
+        if group_id is not None
+        else get_groups_collection().find_one({"members": user_id})
+    )
+    if group is not None:
+        if group["owner_id"] == user_id:
+            flash("Delete your household first, then delete your account.", "error")
+            return redirect(url_for("index"))
+
+        # A regular member is removed using the same cleanup as Leave household.
+        from households import _remove_member
+
+        if not _remove_member(group, user_id):
+            flash("Could not remove your household membership. Your account was not deleted.", "error")
+            return redirect(return_url)
+    elif group_id is not None:
+        # Repair a stale user-side reference before deleting the user document.
+        get_users_collection().update_one(
+            {"_id": user_id, "group_id": group_id}, {"$set": {"group_id": None}}
+        )
+
+    get_activity_collection().delete_many({"user_id": user_id})
+    get_users_collection().delete_one({"_id": user_id})
+    session.clear()
+    flash("Your account has been deleted.", "success")
     return redirect(url_for("auth.login"))

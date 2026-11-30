@@ -27,6 +27,11 @@ class LoginForm(FlaskForm):
     submit = SubmitField("Log in")
 
 
+class DeleteAccountForm(FlaskForm):
+    password = PasswordField("Current password", validators=[DataRequired(), Length(max=128)])
+    submit = SubmitField("Delete my account")
+
+
 class CreateHouseholdForm(FlaskForm):
     name = StringField("Household name", validators=[DataRequired(), Length(max=60)])
     submit = SubmitField("Create household")

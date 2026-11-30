@@ -218,6 +218,41 @@ class ChoreApiTests(unittest.TestCase):
         self.assertIsNone(self.chores.documents[0]["assigned_to"])
         self.assertEqual(self.chores.documents[0]["completed_by"], [])
 
+    def test_api_rejects_missing_household_and_unauthenticated_users(self):
+        unauthenticated = self.client.get("/api/chores")
+        self.assertEqual(unauthenticated.status_code, 401)
+
+        self.login_as(self.outsider)
+        no_household = self.client.get("/api/chores")
+        self.assertEqual(no_household.status_code, 403)
+
+    def test_create_rejects_blank_long_and_non_object_payloads(self):
+        self.login_as(self.owner)
+
+        invalid_bodies = [
+            {},
+            {"name": "   ", "frequency": "monthly"},
+            {"name": "C" * 101, "frequency": "monthly"},
+        ]
+        for body in invalid_bodies:
+            with self.subTest(body=body):
+                response = self.client.post("/api/chores", json=body)
+                self.assertEqual(response.status_code, 400)
+
+        non_object = self.client.post(
+            "/api/chores", data="[]", content_type="application/json"
+        )
+        malformed_json = self.client.post(
+            "/api/chores", data="{", content_type="application/json"
+        )
+        self.assertEqual(non_object.status_code, 400)
+        self.assertEqual(malformed_json.status_code, 400)
+        self.assertEqual(self.chores.documents, [])
+
+        longest_valid = self.post_chore(name="C" * 100, frequency="monthly")
+        self.assertEqual(longest_valid.status_code, 201)
+        self.assertEqual(self.chores.documents[0]["name"], "C" * 100)
+
     def test_invalid_assignee_and_frequency_are_rejected(self):
         self.login_as(self.owner)
 
@@ -234,6 +269,13 @@ class ChoreApiTests(unittest.TestCase):
         self.assertEqual(malformed_assignee.status_code, 400)
         self.assertEqual(bad_frequency.status_code, 400)
         self.assertEqual(self.chores.documents, [])
+
+        chore_id = self.insert_weekly_chore()
+        bad_edit = self.client.patch(
+            f"/api/chores/{chore_id}",
+            json={"assigned_to": str(self.outsider["_id"])},
+        )
+        self.assertEqual(bad_edit.status_code, 400)
 
     def test_non_owner_cannot_create_edit_or_delete_chores(self):
         self.login_as(self.member)
@@ -263,6 +305,25 @@ class ChoreApiTests(unittest.TestCase):
         self.assertEqual(edited.json["chore"]["assignee_name"], "owner")
         self.assertEqual(deleted.status_code, 200)
         self.assertEqual(self.chores.documents, [])
+
+    def test_changing_frequency_resets_previous_completion_state(self):
+        self.login_as(self.owner)
+        chore_id = self.insert_monthly_chore()
+        chore = self.chores.documents[0]
+        chore["completed"] = True
+        chore["completed_by"] = [self.owner["_id"]]
+        chore["completed_at"] = datetime.now(timezone.utc)
+
+        response = self.client.patch(
+            f"/api/chores/{chore_id}",
+            json={"frequency": "weekly", "assigned_to": str(self.member["_id"])},
+        )
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(chore["frequency"], "weekly")
+        self.assertFalse(chore["completed"])
+        self.assertEqual(chore["completed_by"], [])
+        self.assertIsNone(chore["completed_at"])
 
     def test_weekly_completion_only_allowed_for_assignee(self):
         chore_id = self.insert_weekly_chore()
@@ -473,6 +534,21 @@ class ChoreApiTests(unittest.TestCase):
         self.assertEqual(refreshed["assigned_to"], self.owner["_id"])
         self.assertEqual(refreshed["period_start"], current_period)
 
+    def test_weekly_rotation_handles_daylight_saving_week_lengths(self):
+        transitions = (
+            (datetime(2026, 3, 2, 8, tzinfo=timezone.utc), datetime(2026, 3, 9, 7, tzinfo=timezone.utc)),
+            (datetime(2026, 10, 26, 7, tzinfo=timezone.utc), datetime(2026, 11, 2, 8, tzinfo=timezone.utc)),
+        )
+        for old_period, current_period in transitions:
+            with self.subTest(current_period=current_period):
+                self.insert_weekly_chore()
+                chore = self.chores.documents[-1]
+                chore["period_start"] = old_period
+                with patch("chores._period_start", return_value=current_period):
+                    refreshed = _refresh_period(chore, self.group)
+                self.assertEqual(refreshed["assigned_to"], self.owner["_id"])
+                self.assertEqual(refreshed["period_start"], current_period)
+
     def test_skipped_weeks_rotate_by_elapsed_week_count(self):
         self.insert_weekly_chore()
         chore = self.chores.documents[0]
@@ -503,6 +579,41 @@ class ChoreApiTests(unittest.TestCase):
         self.assertIsNone(refreshed["completed_at"])
         self.assertEqual(repeated_refresh["completed_by"], [])
 
+    def test_monthly_rollover_handles_leap_february(self):
+        self.insert_monthly_chore()
+        chore = self.chores.documents[-1]
+        chore["period_start"] = datetime(2024, 1, 1, 8, tzinfo=timezone.utc)
+        chore["completed_by"] = [self.owner["_id"]]
+        current_period = datetime(2024, 2, 1, 8, tzinfo=timezone.utc)
+
+        with patch("chores._period_start", return_value=current_period):
+            refreshed = _refresh_period(chore, self.group)
+
+        self.assertEqual(refreshed["period_start"], current_period)
+        self.assertEqual(refreshed["completed_by"], [])
+
+    def test_dashboard_initializes_missing_period_start(self):
+        self.login_as(self.owner)
+        self.insert_weekly_chore()
+        chore = self.chores.documents[-1]
+        chore.pop("period_start")
+
+        response = self.client.get("/api/chores")
+
+        self.assertEqual(response.status_code, 200)
+        self.assertIsNotNone(chore.get("period_start"))
+
+    def test_dashboard_recovers_from_malformed_stored_period_start(self):
+        self.login_as(self.owner)
+        self.insert_weekly_chore()
+        chore = self.chores.documents[-1]
+        chore["period_start"] = "not-a-date"
+
+        response = self.client.get("/api/chores")
+
+        self.assertEqual(response.status_code, 200)
+        self.assertIsInstance(chore["period_start"], datetime)
+
     def test_empty_member_list_does_not_crash_or_rotate(self):
         self.insert_weekly_chore()
         chore = self.chores.documents[0]
@@ -531,6 +642,26 @@ class ChoreApiTests(unittest.TestCase):
 
         self.assertEqual(response.status_code, 409)
         self.assertFalse(chore["completed"])
+
+    def test_stale_monthly_completion_is_rejected_after_month_change(self):
+        chore_id = self.insert_monthly_chore()
+        chore = self.chores.documents[0]
+        old_period = datetime(2025, 12, 1, 8, tzinfo=timezone.utc)
+        chore["period_start"] = old_period
+        chore["completed_by"] = [self.owner["_id"]]
+        self.login_as(self.member)
+
+        with patch(
+            "chores._period_start",
+            return_value=datetime(2026, 1, 1, 8, tzinfo=timezone.utc),
+        ):
+            response = self.client.patch(
+                f"/api/chores/{chore_id}/complete",
+                json={"completed": True, "period_start": old_period.isoformat()},
+            )
+
+        self.assertEqual(response.status_code, 409)
+        self.assertEqual(chore["completed_by"], [])
 
     def test_period_start_uses_household_local_monday_and_month_start(self):
         weekly = _period_start("weekly", self.group)

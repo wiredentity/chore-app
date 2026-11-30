@@ -543,6 +543,119 @@ button.member-pill {
   cursor: pointer;
 }
 
+.household-details h3 {
+  color: var(--ink);
+  font-size: 0.85rem;
+  margin: 0.8rem 0 0.35rem;
+}
+
+.member-management {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.member-row {
+  align-items: center;
+  border-top: 1px solid var(--line);
+  display: flex;
+  justify-content: space-between;
+  padding: 0.45rem 0;
+}
+
+.member-role {
+  color: var(--accent-dark);
+  font-size: 0.7rem;
+  font-weight: 700;
+}
+
+.member-remove-form,
+.leave-household-form,
+.delete-household-form {
+  background: transparent;
+  border: 0;
+  margin: 0;
+  padding: 0;
+}
+
+.account-delete-panel {
+  color: #6c5050;
+  font-size: 0.8rem;
+  margin-top: 1rem;
+}
+
+.account-delete-panel summary {
+  cursor: pointer;
+}
+
+.account-delete-panel > p {
+  margin: 0.6rem 0;
+}
+
+.account-delete-panel form {
+  background: transparent;
+  border: 0;
+  display: grid;
+  gap: 0.5rem;
+  margin: 0;
+  padding: 0.5rem 0;
+}
+
+.account-delete-panel .form-field label {
+  color: inherit;
+  display: block;
+  font-size: 0.75rem;
+  margin-bottom: 0.25rem;
+}
+
+.account-delete-panel .form-field input {
+  border: 1px solid var(--line);
+  border-radius: 0.45rem;
+  font: inherit;
+  padding: 0.45rem;
+}
+
+.account-delete-panel input[type="submit"] {
+  background: #a84f4f;
+  border: 0;
+  border-radius: 0.45rem;
+  color: #fff;
+  cursor: pointer;
+  justify-self: start;
+  padding: 0.45rem 0.7rem;
+}
+
+.account-delete-note {
+  color: var(--muted);
+  font-size: 0.78rem;
+  margin: 0.8rem 0;
+}
+
+.delete-household-form {
+  border-top: 1px solid var(--line);
+  margin-top: 0.75rem;
+  padding-top: 0.6rem;
+}
+
+.delete-household-form p {
+  margin: 0 0 0.4rem;
+}
+
+.delete-household-form button {
+  background: #a84f4f;
+  border: 0;
+  border-radius: 0.45rem;
+  color: #fff;
+  cursor: pointer;
+  font-size: 0.75rem;
+  padding: 0.4rem 0.6rem;
+}
+
+.leave-household-form {
+  margin-top: 0.8rem;
+  text-align: right;
+}
+
 .rotation-note {
   color: var(--muted);
   font-size: 0.75rem;

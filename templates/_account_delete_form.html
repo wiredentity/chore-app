@@ -1,0 +1,13 @@
+<details class="account-delete-panel">
+  <summary>Delete account</summary>
+  <p>This permanently deletes your account and its activity. You will leave the current household.</p>
+  <form action="{{ url_for('auth.delete_account') }}" method="post" onsubmit="return confirm('Permanently delete your Householding account?')">
+    {{ account_delete_form.hidden_tag() }}
+    <div class="form-field">
+      {{ account_delete_form.password.label }}
+      {{ account_delete_form.password(autocomplete="current-password") }}
+      {% for error in account_delete_form.password.errors %}<p class="error">{{ error }}</p>{% endfor %}
+    </div>
+    {{ account_delete_form.submit() }}
+  </form>
+</details>

@@ -8,6 +8,7 @@ from db import ping_database
 from auth import init_auth, login_required
 from households import get_household_for_user, households
 from chores import chores
+from forms import DeleteAccountForm
 
 
 def create_app(test_config=None):
@@ -46,7 +47,11 @@ def create_app(test_config=None):
 
         if household is None:
             return redirect(url_for("households.setup"))
-        return render_template("household.html", household=household)
+        return render_template(
+            "household.html",
+            household=household,
+            account_delete_form=DeleteAccountForm(),
+        )
 
     @app.route("/health")
     def health():

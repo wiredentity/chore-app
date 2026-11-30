@@ -68,7 +68,11 @@ def _refresh_period(chore, group):
     for _ in range(5):
         current_start = _period_start(chore["frequency"], group)
         old_start = chore.get("period_start")
-        old_utc = _as_utc(old_start) if old_start else None
+        try:
+            old_utc = _as_utc(old_start) if old_start else None
+        except (AttributeError, TypeError, ValueError):
+            # Treat a malformed stored period like an uninitialized period.
+            old_utc = None
         if old_utc is not None and old_utc >= current_start:
             return chore
 

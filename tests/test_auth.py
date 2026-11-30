@@ -111,6 +111,61 @@ class AuthenticationTests(unittest.TestCase):
         self.assertIn(b"already registered", response.data)
         self.assertEqual(len(self.users.documents), 1)
 
+    def test_registration_rejects_username_and_password_boundaries(self):
+        invalid_usernames = ["  ", "ab", "a" * 31, "bad-name", "éclair"]
+        for username in invalid_usernames:
+            with self.subTest(username=username):
+                response = self.client.post(
+                    "/register",
+                    data={
+                        "username": username,
+                        "password": "a-strong-password",
+                        "confirm_password": "a-strong-password",
+                    },
+                )
+                self.assertEqual(response.status_code, 200)
+                self.assertEqual(self.users.documents, [])
+
+        for password in ("short7!", "p" * 129):
+            with self.subTest(password_length=len(password)):
+                response = self.client.post(
+                    "/register",
+                    data={
+                        "username": "alice",
+                        "password": password,
+                        "confirm_password": password,
+                    },
+                )
+                self.assertEqual(response.status_code, 200)
+                self.assertEqual(self.users.documents, [])
+
+    def test_registration_accepts_maximum_supported_username_and_password(self):
+        username = "u" * 30
+        password = "p" * 128
+
+        response = self.client.post(
+            "/register",
+            data={"username": username, "password": password, "confirm_password": password},
+        )
+
+        self.assertEqual(response.status_code, 302)
+        self.assertEqual(self.users.documents[0]["username"], username)
+        self.assertTrue(check_password_hash(self.users.documents[0]["password_hash"], password))
+
+    def test_expired_or_malformed_session_identity_is_rejected(self):
+        for user_id in ("not-an-object-id", str(ObjectId())):
+            with self.subTest(user_id=user_id):
+                with self.client.session_transaction() as session:
+                    session["user_id"] = user_id
+                    session["login_expires_at"] = time.time() + 60
+
+                response = self.client.get("/")
+
+                self.assertEqual(response.status_code, 302)
+                self.assertEqual(response.headers["Location"], "/login")
+                with self.client.session_transaction() as session:
+                    self.assertNotIn("user_id", session)
+
     def test_invalid_password_confirmation_is_rejected(self):
         response = self.client.post(
             "/register",
