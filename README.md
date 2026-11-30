@@ -4,7 +4,7 @@
 
 **GitHub repository:** https://github.com/wiredentity/chore-app
 
-**Canvas video:** `[Add your Canvas video link here]`
+**Canvas video:** https://canvas.uoregon.edu/files/folder/users_141653/Uploaded%20Media?preview=26006372
 
 ## Tech stack
 
